@@ -1,20 +1,13 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { LiveStatusResponse } from '../types/sangha';
-import { getIstMinutesOfDay } from '../utils/arati';
+import { formatIstClock, getIstMinutesOfDay } from '../utils/arati';
 
-function buildFallbackStatus(): LiveStatusResponse {
+function buildInitialStatus(): LiveStatusResponse {
   const now = new Date();
-  const istMinutesOfDay = getIstMinutesOfDay(now.toISOString());
-  const istDate = new Date(now.getTime() + 330 * 60 * 1000);
-  const h24 = istDate.getUTCHours();
-  const m = istDate.getUTCMinutes().toString().padStart(2, '0');
-  const period = h24 >= 12 ? 'PM' : 'AM';
-  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-
   return {
     serverUtc: now.toISOString(),
-    istTimeFormatted: `${h12}:${m} ${period} IST`,
-    istMinutesOfDay,
+    istTimeFormatted: formatIstClock(now),
+    istMinutesOfDay: getIstMinutesOfDay(now),
     fcraActive: false,
     festivalBanner: null,
     wireDetails: {
@@ -26,32 +19,54 @@ function buildFallbackStatus(): LiveStatusResponse {
   };
 }
 
-const LiveStatusContext = createContext<LiveStatusResponse>(buildFallbackStatus());
+const LiveStatusContext = createContext<LiveStatusResponse>(buildInitialStatus());
 
 export const LiveStatusProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [status, setStatus] = useState<LiveStatusResponse>(buildFallbackStatus);
+  const [status, setStatus] = useState<LiveStatusResponse>(buildInitialStatus);
 
   useEffect(() => {
     let active = true;
 
-    const syncStatus = async () => {
+    const tick = () => {
+      const now = new Date();
+      setStatus((prev) => ({
+        ...prev,
+        serverUtc: now.toISOString(),
+        istTimeFormatted: formatIstClock(now),
+        istMinutesOfDay: getIstMinutesOfDay(now),
+      }));
+    };
+
+    const syncRemote = async () => {
       try {
         const res = await fetch('/api/live-status', { headers: { Accept: 'application/json' } });
         if (!res.ok) return;
         const data = (await res.json()) as LiveStatusResponse;
-        if (active && data.serverUtc) {
-          setStatus(data);
-        }
+        if (!active) return;
+        const now = new Date();
+        setStatus((prev) => ({
+          ...prev,
+          fcraActive: data.fcraActive,
+          branchOverrides: data.branchOverrides,
+          festivalBanner: data.festivalBanner,
+          wireDetails: data.wireDetails || prev.wireDetails,
+          serverUtc: now.toISOString(),
+          istTimeFormatted: formatIstClock(now),
+          istMinutesOfDay: getIstMinutesOfDay(now),
+        }));
       } catch {
-        // Fallback to local UTC->IST computation when offline/static
+        // Continue with real-time local UTC->IST clock
       }
     };
 
-    syncStatus();
-    const interval = window.setInterval(syncStatus, 30_000);
+    tick();
+    syncRemote();
+    const secondTimer = window.setInterval(tick, 1000);
+    const remoteTimer = window.setInterval(syncRemote, 30_000);
     return () => {
       active = false;
-      window.clearInterval(interval);
+      window.clearInterval(secondTimer);
+      window.clearInterval(remoteTimer);
     };
   }, []);
 

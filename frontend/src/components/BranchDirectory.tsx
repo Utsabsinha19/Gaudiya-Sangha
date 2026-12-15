@@ -16,6 +16,7 @@ import {
 import branchesData from '../data/branches.json';
 import type { Branch } from '../types/sangha';
 import { useLiveStatus } from '../context/LiveStatusContext';
+import { DEFAULT_ARATI_SCHEDULE, formatTime12h } from '../utils/arati';
 
 const ALL_BRANCHES = branchesData.branches as Branch[];
 
@@ -266,6 +267,9 @@ export const BranchDirectory: React.FC<BranchDirectoryProps> = ({ onSelectCenter
               const override = branchOverrides?.[branch.slug];
               const displayPhone = override?.phone || branch.phone;
               const displayContact = override?.contactPerson || branch.contactPerson;
+              const schedule = branch.aratiSchedule || DEFAULT_ARATI_SCHEDULE;
+              const mangala = schedule.find((s) => s.name.includes('Mangala')) || schedule[0];
+              const sandhya = schedule.find((s) => s.name.includes('Sandhya')) || schedule[schedule.length - 1];
 
               return (
                 <div key={branch.id}>
@@ -343,7 +347,8 @@ export const BranchDirectory: React.FC<BranchDirectoryProps> = ({ onSelectCenter
                         </a>
                         <span className="inline-flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-[#B88B3A]" />
-                          Mangala 4:30 AM • Sandhya 6:30 PM
+                          {mangala.name}: {formatTime12h(mangala.startIst)} • {sandhya.name}:{' '}
+                          {formatTime12h(sandhya.startIst)} IST
                         </span>
                       </div>
 
