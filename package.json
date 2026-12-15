@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite --config frontend/vite.config.ts frontend",
     "build": "tsc -b && vite build frontend --config frontend/vite.config.ts",
+    "build:vercel": "tsc -p frontend/tsconfig.json --noEmit && vite build frontend --config frontend/vite.config.ts",
     "preview": "vite preview frontend --config frontend/vite.config.ts",
     "pages:dev": "npm run build && cd backend && npx wrangler pages dev ../frontend/dist --d1=DB --kv=SANGHA_KV --port=8788",
     "db:migrate:local": "cd backend && npx wrangler d1 migrations apply gaudiya-sangha-db --local",
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250214.0",
     "@tailwindcss/vite": "^4.0.9",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react": "^4.3.4",

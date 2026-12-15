@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import { z } from 'zod';
 
 const InquirySchema = z
@@ -54,7 +53,7 @@ export default async function handler(
   }
 
   const year = new Date().getUTCFullYear();
-  const code = crypto.randomBytes(2).toString('hex').toUpperCase();
+  const code = globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 4).toUpperCase();
   const referenceNumber = `GS-${year}-${code}`;
 
   const routedTo =
