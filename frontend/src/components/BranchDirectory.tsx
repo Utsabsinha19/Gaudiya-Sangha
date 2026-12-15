@@ -29,31 +29,6 @@ const REGION_PILLS: { label: string; value: AtlasRegion }[] = [
   { label: 'International', value: 'International' },
 ];
 
-const BRANCH_COORDS: Record<string, { x: number; y: number }> = {
-  'karol-bagh': { x: 148, y: 128 },
-  'dwarka-delhi': { x: 140, y: 134 },
-  noida: { x: 156, y: 136 },
-  vrindaban: { x: 162, y: 152 },
-  mathura: { x: 160, y: 158 },
-  prayagraj: { x: 222, y: 182 },
-  varanasi: { x: 240, y: 184 },
-  jalpaiguri: { x: 296, y: 150 },
-  siliguri: { x: 288, y: 146 },
-  'cooch-behar': { x: 308, y: 152 },
-  balurghat: { x: 294, y: 174 },
-  malda: { x: 286, y: 180 },
-  mayapur: { x: 288, y: 206 },
-  navadwip: { x: 284, y: 210 },
-  krishnanagar: { x: 294, y: 212 },
-  bardhaman: { x: 276, y: 214 },
-  bankura: { x: 266, y: 218 },
-  'kolkata-baghbazar': { x: 290, y: 224 },
-  medinipur: { x: 272, y: 232 },
-  guwahati: { x: 342, y: 158 },
-  puri: { x: 258, y: 266 },
-  bengaluru: { x: 158, y: 344 },
-};
-
 function matchesRegion(branch: Branch, region: AtlasRegion): boolean {
   if (region === 'All') return true;
   if (region === 'West Bengal') return branch.region === 'West Bengal';
@@ -80,7 +55,6 @@ export const BranchDirectory: React.FC<BranchDirectoryProps> = ({ onSelectCenter
     ? regionParam
     : 'All';
 
-  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const updateUrlParams = (
@@ -118,13 +92,12 @@ export const BranchDirectory: React.FC<BranchDirectoryProps> = ({ onSelectCenter
     );
   }, [filteredBranches, branchParam]);
 
-  const activeMapBranch = useMemo(() => {
-    if (hoveredSlug) {
-      const hovered = ALL_BRANCHES.find((b) => b.slug === hoveredSlug);
-      if (hovered) return hovered;
-    }
-    return selectedBranch;
-  }, [hoveredSlug, selectedBranch]);
+  const activeMapBranch = selectedBranch;
+  const activeMapEmbedUrl =
+    activeMapBranch?.mapsEmbedUrl ||
+    `https://www.google.com/maps?q=${encodeURIComponent(
+      `${activeMapBranch?.name}, ${activeMapBranch?.address}`
+    )}&output=embed`;
 
   const handleShareFilter = async () => {
     try {
@@ -226,66 +199,15 @@ export const BranchDirectory: React.FC<BranchDirectoryProps> = ({ onSelectCenter
             <span className="font-mono text-[#5E5852]">{filteredBranches.length} / 22 Centers</span>
           </div>
 
-          <div className="relative w-full max-w-[360px] mx-auto">
-            <svg viewBox="0 0 400 440" className="w-full h-auto" role="img" aria-label="India Sangha Branch Map">
-              <path
-                d="M148 34 L178 28 L206 52 L198 78 L226 108 L266 132 L320 132 L368 148 L354 188 L314 198 L298 228 L266 266 L224 316 L186 382 L162 414 L138 378 L112 314 L92 248 L64 208 L78 164 L106 138 L118 96 L136 62 Z"
-                fill="#EFE7DA"
-                stroke="#B88B3A"
-                strokeOpacity="0.45"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M162 152 Q226 134 288 206"
-                fill="none"
-                stroke="#D96B27"
-                strokeOpacity="0.45"
-                strokeWidth="1.5"
-                strokeDasharray="4 4"
-              />
-
-              {ALL_BRANCHES.map((branch) => {
-                const coords = BRANCH_COORDS[branch.slug] || { x: 200, y: 200 };
-                const isDham = branch.slug === 'mayapur' || branch.slug === 'vrindaban';
-                const isVisible = filteredBranches.some((fb) => fb.slug === branch.slug);
-                const isSelected = activeMapBranch?.slug === branch.slug;
-
-                return (
-                  <g
-                    key={branch.id}
-                    transform={`translate(${coords.x}, ${coords.y})`}
-                    className="cursor-pointer"
-                    opacity={isVisible ? 1 : 0.22}
-                    onMouseEnter={() => setHoveredSlug(branch.slug)}
-                    onMouseLeave={() => setHoveredSlug(null)}
-                    onClick={() => updateUrlParams(activeRegion, queryParam, branch.slug)}
-                  >
-                    {isDham && (
-                      <circle
-                        r={isSelected ? 13 : 10}
-                        fill="#D96B27"
-                        fillOpacity="0.22"
-                        className="animate-pulse"
-                      />
-                    )}
-                    {isSelected && (
-                      <circle
-                        r="9"
-                        fill="none"
-                        stroke="#B88B3A"
-                        strokeWidth="1.5"
-                      />
-                    )}
-                    <circle
-                      r={isDham ? 5.5 : isSelected ? 5 : 3.8}
-                      fill={isDham || isSelected ? '#D96B27' : '#16264C'}
-                      stroke="#FDFBF7"
-                      strokeWidth="1.2"
-                    />
-                  </g>
-                );
-              })}
-            </svg>
+          <div className="relative w-full h-72 sm:h-80 rounded-lg overflow-hidden border border-[#B88B3A]/35 bg-[#EFE7DA]">
+            <iframe
+              key={activeMapBranch?.slug}
+              title={`${activeMapBranch?.name} Location Map`}
+              src={activeMapEmbedUrl}
+              className="w-full h-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
           </div>
 
           {activeMapBranch && (
@@ -346,11 +268,7 @@ export const BranchDirectory: React.FC<BranchDirectoryProps> = ({ onSelectCenter
               const displayContact = override?.contactPerson || branch.contactPerson;
 
               return (
-                <div
-                  key={branch.id}
-                  onMouseEnter={() => setHoveredSlug(branch.slug)}
-                  onMouseLeave={() => setHoveredSlug(null)}
-                >
+                <div key={branch.id}>
                   <button
                     type="button"
                     aria-expanded={isExpanded}
