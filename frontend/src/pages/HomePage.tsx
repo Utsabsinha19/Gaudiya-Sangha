@@ -69,7 +69,7 @@ export const HomePage: React.FC = () => {
 
       <LotusDivider />
 
-      <BranchDirectory />
+      <BranchDirectory onSelectCenterForSeva={setSelectedSevaBranch} />
 
       <VaishnavaCalendarStrip onSelectFestivalSeva={setSelectedFestivalName} />
 
