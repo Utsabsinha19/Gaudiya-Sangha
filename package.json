@@ -1,0 +1,36 @@
+{
+  "name": "international-gaudiya-sangha",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Official Real-Time Digital Portal & Multi-User Donation Platform for International Gaudiya Sangha (gaudiyasangha.org)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config frontend/vite.config.ts frontend",
+    "build": "tsc -b && vite build frontend --config frontend/vite.config.ts",
+    "preview": "vite preview frontend --config frontend/vite.config.ts",
+    "pages:dev": "npm run build && cd backend && npx wrangler pages dev ../frontend/dist --d1=DB --kv=SANGHA_KV --port=8788",
+    "db:migrate:local": "cd backend && npx wrangler d1 migrations apply gaudiya-sangha-db --local",
+    "db:migrate:remote": "cd backend && npx wrangler d1 migrations apply gaudiya-sangha-db --remote",
+    "typecheck": "tsc -b --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.5",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250214.0",
+    "@tailwindcss/vite": "^4.0.9",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.9",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.6",
+    "wrangler": "^3.109.2"
+  }
+}

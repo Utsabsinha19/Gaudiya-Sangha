@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+:root {
+  /* 60% Primary Canvas — Zero-Glare Warm Ivory */
+  --bg-canvas: #FDFBF7;
+  --bg-surface-sandstone: #F5EFE6;
+  --bg-card-elevated: #FAF7F2;
+
+  /* 25% Structural Anchor — Deep Yamuna Indigo */
+  --brand-indigo: #16264C;
+  --brand-indigo-muted: #243866;
+
+  /* 10% Sacred Action / CTA — Muted Marigold Saffron */
+  --brand-saffron: #D96B27;
+  --brand-saffron-hover: #BF5819;
+
+  /* 3% Luxury Trim — Antique Temple Brass (Gold) */
+  --brand-gold: #B88B3A;
+  --brand-gold-hairline: rgba(184, 139, 58, 0.30);
+
+  /* 2% Soft Floral Accent — Blush Lotus Petal */
+  --brand-lotus: #E8B4BC;
+  --brand-lotus-tint: #F9ECEE;
+  --brand-lotus-text: #7D3C47;
+
+  /* Typography Hierarchy — Charcoal Ink */
+  --text-primary: #2B2927;
+  --text-secondary: #5E5852;
+  --text-on-dark: #FDFBF7;
+
+  /* Real-Time State Semantics */
+  --state-live-pulse: #2E7D32;
+  --state-verifying: #B88B3A;
+  --state-error: #A63A3A;
+
+  /* Serene Timing Curves */
+  --ease-sacred-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-state-snap: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+h1, h2, h3, .font-serif-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+/* Consistent Premium Container & Fluid Section Spacing */
+.sangha-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 48px);
+}
+
+.sangha-section {
+  padding-block: clamp(44px, 7vw, 92px);
+}
+
+/* Scalloped Temple Arch Clip-Path */
+.clip-temple-arch {
+  clip-path: url(#temple-arch-clip);
+}
+
+/* Live Arati Pulse (GPU opacity-only) */
+@keyframes livePulseBreath {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+}
+
+.animate-live-pulse {
+  animation: livePulseBreath 2.4s var(--ease-sacred-enter) infinite;
+}
+
+/* Antique Gold Shimmer for CREATING_ORDER */
+@keyframes goldShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.animate-gold-shimmer {
+  animation: goldShimmer 1.4s var(--ease-state-snap) infinite;
+}
+
+/* Sacred Card Enter */
+@keyframes sacredFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sacred-enter {
+  animation: sacredFadeIn 220ms var(--ease-sacred-enter) both;
+}
+
+/* Sacred Intro Loader — Architectural Stroke Engraving & Darshan Curtain Split */
+@keyframes archDraw {
+  0% {
+    stroke-dashoffset: 620;
+    opacity: 0.3;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes tilakDraw {
+  0% {
+    stroke-dashoffset: 180;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-arch-draw {
+  stroke-dasharray: 620;
+  stroke-dashoffset: 620;
+  animation: archDraw 1.5s var(--ease-sacred-enter) forwards;
+}
+
+.animate-tilak-draw {
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  animation: tilakDraw 1.2s var(--ease-sacred-enter) 350ms forwards;
+}
+
+/* Blender-Style Smooth 3D Studio Render & Volumetric Light Sweep */
+@keyframes blenderStageReveal {
+  0% {
+    opacity: 0;
+    transform: perspective(1400px) translateZ(-120px) rotateY(-42deg) rotateX(14deg) scale(0.76);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) translateZ(0px) rotateY(0deg) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes blenderOrbit {
+  0%, 100% {
+    transform: perspective(1400px) rotateY(-13deg) rotateX(5deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(1400px) rotateY(13deg) rotateX(-5deg) translateY(-9px);
+  }
+}
+
+@keyframes blenderRingSpin {
+  0% {
+    transform: translateZ(-26px) rotateZ(0deg);
+  }
+  100% {
+    transform: translateZ(-26px) rotateZ(360deg);
+  }
+}
+
+@keyframes blenderSpecularSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-130%) skewX(-22deg);
+  }
+  35% {
+    opacity: 0.45;
+  }
+  65% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(160%) skewX(-22deg);
+  }
+}
+
+.animate-logo-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation:
+    blenderStageReveal 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    blenderOrbit 7.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) 1.6s infinite;
+}
+
+.animate-blender-ring {
+  transform-style: preserve-3d;
+  animation: blenderRingSpin 28s linear infinite;
+}
+
+.animate-blender-specular {
+  animation: blenderSpecularSweep 4s ease-in-out 0.8s infinite;
+}
+
+/* Editorial Scroll Reveal */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 680ms var(--ease-sacred-enter),
+    transform 680ms var(--ease-sacred-enter);
+}
+
+.reveal-up.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Editorial Drop Cap */
+.editorial-dropcap::first-letter {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  float: left;
+  font-size: 3.4rem;
+  line-height: 0.85;
+  padding-right: 0.55rem;
+  padding-top: 0.2rem;
+  color: var(--brand-indigo);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 100ms !important;
+    scroll-behavior: auto !important;
+  }
+}

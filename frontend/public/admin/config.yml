@@ -1,0 +1,34 @@
+backend:
+  name: github
+  repo: international-gaudiya-sangha/portal
+  branch: main
+
+media_folder: "public/images/uploads"
+public_folder: "/images/uploads"
+
+collections:
+  - name: "branches"
+    label: "22-Branch Directory"
+    files:
+      - label: "Branches Master Dataset"
+        name: "branches_json"
+        file: "src/data/branches.json"
+        fields:
+          - label: "Branches"
+            name: "branches"
+            widget: "list"
+            fields:
+              - { label: "ID", name: "id", widget: "string" }
+              - { label: "Slug", name: "slug", widget: "string" }
+              - { label: "Name", name: "name", widget: "string" }
+              - { label: "Subtitle", name: "subtitle", widget: "string" }
+              - { label: "Badge", name: "badge", widget: "select", options: ["Holy Dham", "Branch Center"] }
+              - { label: "Primary Center", name: "isPrimaryCenter", widget: "boolean", default: false }
+              - { label: "Region", name: "region", widget: "select", options: ["West Bengal", "Delhi NCR", "Uttar Pradesh", "Other Regions"] }
+              - { label: "City", name: "city", widget: "string" }
+              - { label: "State", name: "state", widget: "string" }
+              - { label: "Address", name: "address", widget: "text" }
+              - { label: "Contact Person", name: "contactPerson", widget: "string" }
+              - { label: "Phone", name: "phone", widget: "string" }
+              - { label: "Email", name: "email", widget: "string" }
+              - { label: "Maps URL", name: "mapsUrl", widget: "string" }

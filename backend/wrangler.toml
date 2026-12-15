@@ -1,0 +1,27 @@
+#:schema ../node_modules/wrangler/config-schema.json
+name = "international-gaudiya-sangha"
+compatibility_date = "2025-02-14"
+pages_build_output_dir = "../frontend/dist"
+
+# Non-secret default environment variables
+[vars]
+FCRA_ACTIVE = "false"
+TRUST_EMAIL_INFO = "info@gaudiyasangha.org"
+TRUST_EMAIL_SEVA = "seva@gaudiyasangha.org"
+TRUST_WIRE_BANK_NAME = "State Bank of India (Mayapur Branch)"
+TRUST_WIRE_ACCOUNT_NAME = "International Gaudiya Sangha"
+TRUST_WIRE_IFSC = "SBIN0000000"
+
+# Cloudflare D1 Database Binding (Atomic Donation & Webhook Deduplication Store)
+# Replace database_id with your actual `wrangler d1 create gaudiya-sangha-db` output before remote deploy.
+[[d1_databases]]
+binding = "DB"
+database_name = "gaudiya-sangha-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Cloudflare Workers KV Binding (Festival Banners, FCRA Flags, Rate-Limit Counters)
+# Replace id with your actual `wrangler kv namespace create SANGHA_KV` output before remote deploy.
+[[kv_namespaces]]
+binding = "SANGHA_KV"
+id = "00000000000000000000000000000000"
