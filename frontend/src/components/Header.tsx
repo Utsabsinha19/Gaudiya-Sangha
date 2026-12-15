@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, HeartHandshake, Volume2, VolumeX } from 'lucide-react';
+import { Menu, X, HeartHandshake } from 'lucide-react';
 import { GoldenLotusEmblem } from './Motifs';
 import { useLiveStatus } from '../context/LiveStatusContext';
 import { calculateLiveAratiState } from '../utils/arati';
-import { subscribeHarmonyState, toggleDevotionalHarmony } from '../utils/devotionalAudio';
 
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
@@ -18,14 +17,9 @@ const NAV_LINKS = [
 export const Header: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [harmonyOn, setHarmonyOn] = useState(false);
   const { istMinutesOfDay, istTimeFormatted, festivalBanner } = useLiveStatus();
   const arati = calculateLiveAratiState(istMinutesOfDay);
   const location = useLocation();
-
-  React.useEffect(() => {
-    return subscribeHarmonyState(setHarmonyOn);
-  }, []);
 
   React.useEffect(() => {
     const onScroll = () => {
@@ -137,20 +131,6 @@ export const Header: React.FC = () => {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => toggleDevotionalHarmony()}
-              title={harmonyOn ? 'Pause Sacred Harmony' : 'Play Sacred Harmony'}
-              aria-label={harmonyOn ? 'Pause Sacred Harmony' : 'Play Sacred Harmony'}
-              className="hidden sm:inline-flex min-w-[40px] min-h-[40px] px-2.5 items-center justify-center gap-1.5 rounded-md border text-xs font-medium transition-colors hover:bg-white/10"
-              style={{
-                borderColor: 'var(--brand-gold-hairline)',
-                color: harmonyOn ? '#DFC286' : '#FDFBF7',
-              }}
-            >
-              {harmonyOn ? <Volume2 className="w-4 h-4 text-[#DFC286]" /> : <VolumeX className="w-4 h-4 opacity-75" />}
-            </button>
-
             <Link
               to="/#donate"
               className="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-md text-xs xl:text-sm font-semibold text-[#FDFBF7] transition-colors shadow-sm whitespace-nowrap"
@@ -193,14 +173,6 @@ export const Header: React.FC = () => {
                 {item.label}
               </Link>
             ))}
-            <button
-              type="button"
-              onClick={() => toggleDevotionalHarmony()}
-              className="w-full flex items-center gap-2 min-h-[44px] px-3 rounded text-sm text-[#DFC286] hover:bg-[#16264C]"
-            >
-              {harmonyOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-              {harmonyOn ? 'Pause Sacred Harmony' : 'Play Sacred Harmony'}
-            </button>
             <Link
               to="/#donate"
               onClick={() => setMobileOpen(false)}

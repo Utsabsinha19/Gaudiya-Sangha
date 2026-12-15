@@ -1,15 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Volume2 } from 'lucide-react';
-import { startDevotionalHarmony } from '../utils/devotionalAudio';
 
 export const SacredIntroLoader: React.FC = () => {
   const [visible, setVisible] = useState<boolean>(true);
   const [parting, setParting] = useState(false);
 
-  const openCurtains = React.useCallback((withMusic: boolean) => {
-    if (withMusic) {
-      startDevotionalHarmony();
-    }
+  const openCurtains = React.useCallback(() => {
     setParting(true);
     window.setTimeout(() => {
       setVisible(false);
@@ -19,7 +14,7 @@ export const SacredIntroLoader: React.FC = () => {
   useEffect(() => {
     if (!visible) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') openCurtains(false);
+      if (e.key === 'Escape') openCurtains();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -36,7 +31,6 @@ export const SacredIntroLoader: React.FC = () => {
       aria-label="Sanctum Darshan Entrance"
       className="fixed inset-0 z-50 pointer-events-auto overflow-hidden"
     >
-      {/* Left Heritage Silk Curtain (Warm Ivory & Sandstone) */}
       <div
         className="absolute inset-y-0 left-0 w-1/2 transition-transform duration-[780ms]"
         style={{
@@ -47,7 +41,6 @@ export const SacredIntroLoader: React.FC = () => {
         }}
       />
 
-      {/* Right Heritage Silk Curtain (Warm Ivory & Sandstone) */}
       <div
         className="absolute inset-y-0 right-0 w-1/2 transition-transform duration-[780ms]"
         style={{
@@ -58,7 +51,6 @@ export const SacredIntroLoader: React.FC = () => {
         }}
       />
 
-      {/* Center 3D Transparent Emblem & Devoted Invocation (Zero Muddy Halo, Zero Seam) */}
       <div
         className={`relative z-10 h-full flex flex-col items-center justify-center px-6 text-center transition-opacity duration-300 ${
           parting ? 'opacity-0 pointer-events-none' : 'opacity-100'
@@ -68,7 +60,6 @@ export const SacredIntroLoader: React.FC = () => {
           className="relative w-64 h-52 sm:w-80 sm:h-64 flex items-center justify-center mb-4 animate-logo-3d"
           style={{ transformStyle: 'preserve-3d' }}
         >
-          {/* Subtle 3D Depth Shadow */}
           <img
             src="/images/logo.png"
             alt=""
@@ -80,7 +71,6 @@ export const SacredIntroLoader: React.FC = () => {
             }}
           />
 
-          {/* Foreground Crystal-Clear Transparent Emblem */}
           <img
             src="/images/logo.png"
             alt="International Gaudiya Sangha 3D Emblem"
@@ -108,23 +98,14 @@ export const SacredIntroLoader: React.FC = () => {
           From Śrī Dhāma Māyāpur to Śrī Vṛndāvana Dhāma • 22 Sacred Branches
         </p>
 
-        <div className="mt-7 flex flex-col sm:flex-row items-center gap-3">
+        <div className="mt-7">
           <button
             type="button"
-            onClick={() => openCurtains(true)}
-            className="min-h-[46px] px-7 py-2.5 inline-flex items-center justify-center gap-2.5 text-xs font-semibold tracking-[0.18em] uppercase text-[#FDFBF7] shadow-md transition-transform hover:scale-[1.02]"
+            onClick={openCurtains}
+            className="min-h-[46px] px-8 py-2.5 inline-flex items-center justify-center text-xs font-semibold tracking-[0.2em] uppercase text-[#FDFBF7] shadow-md transition-transform hover:scale-[1.02]"
             style={{ backgroundColor: 'var(--brand-saffron)' }}
           >
-            <Volume2 className="w-4 h-4" />
-            Enter Sanctum with Sacred Harmony
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openCurtains(false)}
-            className="min-h-[44px] px-5 py-2 text-[11px] tracking-[0.18em] uppercase text-[#16264C] border border-[#B88B3A]/60 hover:bg-[#16264C]/5 transition-colors"
-          >
-            Enter Quietly
+            Enter Sanctum
           </button>
         </div>
       </div>
