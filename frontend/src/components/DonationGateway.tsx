@@ -41,9 +41,13 @@ function newUuidV4(): string {
 
 interface DonationGatewayProps {
   selectedBranchName?: string;
+  selectedFestivalName?: string;
 }
 
-export const DonationGateway: React.FC<DonationGatewayProps> = ({ selectedBranchName }) => {
+export const DonationGateway: React.FC<DonationGatewayProps> = ({
+  selectedBranchName,
+  selectedFestivalName,
+}) => {
   const { fcraActive, wireDetails } = useLiveStatus();
 
   const [donorType, setDonorType] = useState<DonorType>('INDIAN_INR');
@@ -73,11 +77,20 @@ export const DonationGateway: React.FC<DonationGatewayProps> = ({ selectedBranch
   const [wireStatus, setWireStatus] = useState<'idle' | 'submitting' | 'sent' | 'error'>('idle');
   const [wireFeedback, setWireFeedback] = useState('');
 
+  const [festivalSponsorship, setFestivalSponsorship] = useState<string>(selectedFestivalName || '');
+
   useEffect(() => {
     if (selectedBranchName) {
       setTargetBranch(selectedBranchName);
     }
   }, [selectedBranchName]);
+
+  useEffect(() => {
+    if (selectedFestivalName) {
+      setFestivalSponsorship(selectedFestivalName);
+      setSevaCategory('Nitya Seva (Daily Deity Worship)');
+    }
+  }, [selectedFestivalName]);
 
   const effectiveAmount = selectedQuick === 'custom' ? parseInt(customAmount || '0', 10) : selectedQuick;
 
@@ -293,7 +306,8 @@ export const DonationGateway: React.FC<DonationGatewayProps> = ({ selectedBranch
                 Sri Sri Radha Madhava Seva Fund
               </h3>
               <p className="text-xs text-[#E6C27A] mt-0.5">
-                Center: {targetBranch} • PCI-DSS Certified Checkout
+                Center: {targetBranch}
+                {festivalSponsorship ? ` • Festival Sponsorship: ${festivalSponsorship}` : ''} • PCI-DSS Certified Checkout
               </p>
             </div>
 

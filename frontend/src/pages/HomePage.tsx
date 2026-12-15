@@ -14,6 +14,7 @@ export const HomePage: React.FC = () => {
   const missionReveal = useScrollReveal();
   const festivalsReveal = useScrollReveal();
   const [selectedSevaBranch, setSelectedSevaBranch] = useState<string>('Mayapur (World HQ)');
+  const [selectedFestivalName, setSelectedFestivalName] = useState<string>('');
 
   return (
     <main>
@@ -70,9 +71,12 @@ export const HomePage: React.FC = () => {
 
       <BranchDirectory />
 
-      <VaishnavaCalendarStrip />
+      <VaishnavaCalendarStrip onSelectFestivalSeva={setSelectedFestivalName} />
 
-      <DonationGateway selectedBranchName={selectedSevaBranch} />
+      <DonationGateway
+        selectedBranchName={selectedSevaBranch}
+        selectedFestivalName={selectedFestivalName}
+      />
 
       <section
         id="festivals"
