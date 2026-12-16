@@ -71,6 +71,12 @@ export const AdminDashboardPage: React.FC = () => {
   const [branchNotice, setBranchNotice] = useState('');
   const [branchSaved, setBranchSaved] = useState('');
 
+  const [queueBatch, setQueueBatch] = useState('Batch B • 1:15 PM (Afternoon Batch)');
+  const [queueRange, setQueueRange] = useState('Tokens 141 – 180');
+  const [queueWait, setQueueWait] = useState(12);
+  const [queuePlates, setQueuePlates] = useState(520);
+  const [queueSaved, setQueueSaved] = useState(false);
+
   const loadOverview = () => {
     fetch('/api/admin/overview')
       .then(async (res) => {
@@ -135,6 +141,25 @@ export const AdminDashboardPage: React.FC = () => {
       loadOverview();
     } else {
       setBranchSaved(json.error || 'Unable to update branch.');
+    }
+  };
+
+  const handleSaveQueueBoard = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setQueueSaved(false);
+    const res = await fetch('/api/prasadam', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        branchSlug,
+        nowServingBatch: queueBatch,
+        nowServingRange: queueRange,
+        estimatedWaitMins: Number(queueWait),
+        platesServedToday: Number(queuePlates),
+      }),
+    });
+    if (res.ok) {
+      setQueueSaved(true);
     }
   };
 
@@ -317,6 +342,56 @@ export const AdminDashboardPage: React.FC = () => {
           </button>
         </form>
         {branchSaved && <p className="mt-2 text-xs text-[#2E7D32]">{branchSaved}</p>}
+      </section>
+
+      {/* Immutable Audit Trail */}
+      <section
+        className="rounded-xl border p-6"
+        style={{ backgroundColor: 'var(--bg-surface-sandstone)', borderColor: 'var(--brand-gold-hairline)' }}
+      >
+        <h2 className="font-serif-display text-2xl font-semibold text-[#16264C] mb-4">
+          Live Prasadam Queue Board Control
+        </h2>
+        <form onSubmit={handleSaveQueueBoard} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input
+            type="text"
+            value={queueBatch}
+            onChange={(e) => setQueueBatch(e.target.value)}
+            placeholder="Now Serving Batch"
+            className="px-3 py-2 rounded-lg border border-[#B88B3A]/40 bg-white text-sm"
+          />
+          <input
+            type="text"
+            value={queueRange}
+            onChange={(e) => setQueueRange(e.target.value)}
+            placeholder="Token Range"
+            className="px-3 py-2 rounded-lg border border-[#B88B3A]/40 bg-white text-sm"
+          />
+          <input
+            type="number"
+            min={0}
+            value={queueWait}
+            onChange={(e) => setQueueWait(Number(e.target.value))}
+            placeholder="Est. Wait (mins)"
+            className="px-3 py-2 rounded-lg border border-[#B88B3A]/40 bg-white text-sm"
+          />
+          <input
+            type="number"
+            min={0}
+            value={queuePlates}
+            onChange={(e) => setQueuePlates(Number(e.target.value))}
+            placeholder="Plates Served Today"
+            className="px-3 py-2 rounded-lg border border-[#B88B3A]/40 bg-white text-sm"
+          />
+          <button
+            type="submit"
+            className="py-2 px-4 rounded-lg text-sm font-semibold text-white"
+            style={{ backgroundColor: 'var(--brand-saffron)' }}
+          >
+            Update Live Board
+          </button>
+        </form>
+        {queueSaved && <p className="mt-2 text-xs text-[#2E7D32]">Live Prasadam Queue Board updated.</p>}
       </section>
 
       {/* Immutable Audit Trail */}

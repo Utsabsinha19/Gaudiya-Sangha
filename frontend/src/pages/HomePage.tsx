@@ -6,6 +6,7 @@ import { HolyCentersGrid } from '../components/HolyCentersGrid';
 import { BranchDirectory } from '../components/BranchDirectory';
 import { VaishnavaCalendarStrip } from '../components/VaishnavaCalendarStrip';
 import { DonationGateway } from '../components/DonationGateway';
+import { PrasadamQueueSection } from '../components/PrasadamQueueSection';
 import { ContactForm } from '../components/ContactForm';
 import { SacredVerseCard } from '../components/SacredVerseCard';
 import { useScrollReveal } from '../hooks/useScrollReveal';
@@ -72,6 +73,8 @@ export const HomePage: React.FC = () => {
       <BranchDirectory onSelectCenterForSeva={setSelectedSevaBranch} />
 
       <VaishnavaCalendarStrip onSelectFestivalSeva={setSelectedFestivalName} />
+
+      <PrasadamQueueSection onSponsorPrasadam={setSelectedSevaBranch} />
 
       <DonationGateway
         selectedBranchName={selectedSevaBranch}
