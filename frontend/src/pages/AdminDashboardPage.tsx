@@ -77,6 +77,11 @@ export const AdminDashboardPage: React.FC = () => {
   const [queuePlates, setQueuePlates] = useState(520);
   const [queueSaved, setQueueSaved] = useState(false);
 
+  const [dispatchCode, setDispatchCode] = useState('');
+  const [dispatchStatus, setDispatchStatus] = useState('OUT_FOR_DELIVERY');
+  const [dispatchNote, setDispatchNote] = useState('');
+  const [dispatchMessage, setDispatchMessage] = useState('');
+
   const loadOverview = () => {
     fetch('/api/admin/overview')
       .then(async (res) => {
@@ -160,6 +165,26 @@ export const AdminDashboardPage: React.FC = () => {
     });
     if (res.ok) {
       setQueueSaved(true);
+    }
+  };
+
+  const handleUpdateDelivery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setDispatchMessage('');
+    const res = await fetch('/api/prasadam-order', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderCode: dispatchCode.trim().toUpperCase(),
+        status: dispatchStatus,
+        courierNote: dispatchNote,
+      }),
+    });
+    const json = (await res.json()) as { ok?: boolean; error?: string };
+    if (res.ok && json.ok) {
+      setDispatchMessage(`Order ${dispatchCode.toUpperCase()} updated to ${dispatchStatus}.`);
+    } else {
+      setDispatchMessage(json.error || 'Unable to update delivery order.');
     }
   };
 
@@ -392,6 +417,52 @@ export const AdminDashboardPage: React.FC = () => {
           </button>
         </form>
         {queueSaved && <p className="mt-2 text-xs text-[#2E7D32]">Live Prasadam Queue Board updated.</p>}
+      </section>
+
+      {/* Mahaprasadam Delivery Dispatch Control */}
+      <section
+        className="rounded-xl border p-6"
+        style={{ backgroundColor: 'var(--bg-card-elevated)', borderColor: 'var(--brand-gold-hairline)' }}
+      >
+        <h2 className="font-serif-display text-2xl font-semibold text-[#16264C] mb-4">
+          Mahaprasadam Delivery Dispatch
+        </h2>
+        <form onSubmit={handleUpdateDelivery} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input
+            type="text"
+            required
+            value={dispatchCode}
+            onChange={(e) => setDispatchCode(e.target.value.toUpperCase())}
+            placeholder="Order Code (MHP-2026-XXXX)"
+            className="px-3 py-2 rounded-lg border border-[#B88B3A]/40 bg-white text-sm font-mono uppercase"
+          />
+          <select
+            value={dispatchStatus}
+            onChange={(e) => setDispatchStatus(e.target.value)}
+            className="px-3 py-2 rounded-lg border border-[#B88B3A]/40 bg-white text-sm"
+          >
+            <option value="RECEIVED">RECEIVED</option>
+            <option value="OFFERED_AT_ALTAR">OFFERED_AT_ALTAR</option>
+            <option value="PACKED">PACKED</option>
+            <option value="OUT_FOR_DELIVERY">OUT_FOR_DELIVERY</option>
+            <option value="DELIVERED">DELIVERED</option>
+          </select>
+          <input
+            type="text"
+            value={dispatchNote}
+            onChange={(e) => setDispatchNote(e.target.value)}
+            placeholder="Courier / Dispatch Note"
+            className="px-3 py-2 rounded-lg border border-[#B88B3A]/40 bg-white text-sm"
+          />
+          <button
+            type="submit"
+            className="py-2 px-4 rounded-lg text-sm font-semibold text-white"
+            style={{ backgroundColor: 'var(--brand-indigo)' }}
+          >
+            Update Delivery Status
+          </button>
+        </form>
+        {dispatchMessage && <p className="mt-2 text-xs text-[#2E7D32]">{dispatchMessage}</p>}
       </section>
 
       {/* Immutable Audit Trail */}
